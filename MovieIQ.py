@@ -23,11 +23,16 @@ with eda:
         a, b = st.columns(2)
         a.metric("Movies", len(view))
         b.metric("Success rate", f"{view.success.mean():.1%}")
-        fig, ax = plt.subplots(2, 2, figsize=(12, 9))
-        sns.scatterplot(data=view, x="budget", y="revenue", hue="success", s=12, ax=ax[0, 0])
-        view.explode("genre_list").groupby("genre_list").success.mean().plot.barh(ax=ax[0, 1], title="Success rate")
-        sns.boxplot(data=view, x="success", y="popularity", ax=ax[1, 0])
-        sns.heatmap(view[NUM + ["revenue", "success"]].corr(), annot=True, fmt=".2f", ax=ax[1, 1])
+        fig, ax = plt.subplots(4, 2, figsize=(12, 18))
+        ax = ax.ravel()
+        sns.scatterplot(data=view, x="budget", y="revenue", hue="success", s=12, ax=ax[0])
+        sns.heatmap(view[NUM + ["revenue", "success"]].corr(), annot=True, fmt=".2f", ax=ax[1])
+        g = view.explode("genre_list").groupby("genre_list").success
+        g.size().plot.barh(ax=ax[2], title="Movies per genre")
+        g.mean().plot.barh(ax=ax[3], title="Success rate")
+        for a, c in zip(ax[4:7], ["popularity", "runtime", "vote_average"]):
+            sns.boxplot(data=view, x="success", y=c, ax=a)
+        ax[7].axis("off")
         plt.tight_layout()
         st.pyplot(fig)
 with tests:
